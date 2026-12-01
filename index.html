@@ -771,9 +771,6 @@
         </div>
 
         <div class="top-actions" style="display:none">
-            <button class="glass-btn" id="topEditBtn" onclick="toggleEditMode()">
-                <span>✏️</span> <span class="btn-txt" id="topEditText">تعديل</span>
-            </button>
             <button class="glass-btn" onclick="openModal('exportModal')">
                 <span>📤</span> <span class="btn-txt" data-i18n="export">تصدير</span>
             </button>
@@ -807,20 +804,18 @@
         </div>
         <div class="days-strip-wrapper"><div class="days-strip" id="daysStrip"></div></div>
 
-        <section class="progress-section">
-            <div class="progress-header">
-                <div class="progress-title">
-                    <span>📊</span>
-                    <span id="currentDayLabel">اليوم 1</span>
-                    <span>-</span>
-                    <span data-i18n="dailyProgress">نسبة إنجاز المهام اليومية</span>
-                </div>
-                <span class="progress-percentage" id="progressPercent">0%</span>
+        <section class="progress-section daily-progress-circle-wrap" aria-label="نسبة إنجاز المهام اليومية">
+            <div class="daily-progress-circle" id="dailyProgressCircle" style="--progress:0%">
+                <div class="daily-progress-inner"><strong id="progressPercent">0%</strong><span>مكتمل</span></div>
             </div>
-            <div class="progress-track">
-                <div class="progress-fill" id="progressBarFill"></div>
-            </div>
+            <div class="daily-progress-copy"><strong data-i18n="dailyProgress">نسبة إنجاز المهام اليومية</strong><span id="currentDayLabel">اليوم 1</span><small>يتم ملء الدائرة مع إكمال المهام</small></div>
         </section>
+
+        <div class="planner-edit-controls">
+            <button class="glass-btn" id="topEditBtn" onclick="toggleEditMode()" aria-label="تفعيل أو إنهاء تعديل الخطة">
+                <span>✏️</span> <span class="btn-txt" id="topEditText">تعديل</span>
+            </button>
+        </div>
 
         <div class="edit-banner" id="editBanner">
             <span data-i18n="editNotice">✏️ وضع التعديل مفعّل: يمكنك تعديل النصوص، إضافة مادة أو حذفها.</span>
@@ -1347,20 +1342,19 @@
         }
 
         function updateProgress() {
-            const subjects = getDay();
-            let total = 0;
-            let completed = 0;
-
+            const subjects = Array.isArray(getDay()) ? getDay() : [];
+            let total = 0, completed = 0;
             subjects.forEach(sub => {
-                sub.tasks.forEach(t => {
+                (Array.isArray(sub?.tasks) ? sub.tasks : []).forEach(task => {
                     total++;
-                    if (t.done) completed++;
+                    if (task?.done) completed++;
                 });
             });
-
             const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
-            document.getElementById('progressPercent').textContent = `${percent}%`;
-            document.getElementById('progressBarFill').style.width = `${percent}%`;
+            const label = document.getElementById('progressPercent');
+            const circle = document.getElementById('dailyProgressCircle');
+            if (label) label.textContent = `${percent}%`;
+            if (circle) circle.style.setProperty('--progress', `${percent}%`);
         }
 
         function toggleEditMode(forceState) {
@@ -1637,30 +1631,69 @@
 .search-entry{display:flex;align-items:center;gap:12px;width:min(100%,700px);margin:0 auto 22px;padding:15px 20px;border:1px solid var(--glass-border);border-radius:24px;background:var(--glass-bg);color:var(--text-main);font:inherit;text-align:right;box-shadow:var(--card-shadow);cursor:pointer}.search-entry span:first-child{font-size:1.35rem;opacity:.65}
 .page-panel{max-width:850px;margin:28px auto;padding:clamp(16px,4vw,30px);min-height:70vh}.page-heading{display:flex;align-items:center;gap:18px;margin-bottom:26px}.page-heading h2{margin:0;font-size:1.45rem}.subject-open{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:7px;cursor:pointer}.subject-details{padding:22px;margin:18px 0;border-radius:20px;background:var(--glass-bg);box-shadow:var(--card-shadow)}.subject-details h3{margin:0 0 16px;font-size:1.05rem}.subject-details p{padding:11px 4px;margin:0;border-bottom:1px solid var(--glass-border);line-height:1.8}.stat-grid{gap:14px}.stat-box{padding:20px;border-radius:18px;text-align:center;line-height:1.9}.stat-box b{display:block;font-size:1.45rem;color:var(--accent)}#statsPage>h2{margin:8px 0 26px;font-size:1.6rem}#periodStats{padding:16px;line-height:2}
 .search-page-input{width:100%;padding:16px 18px;border-radius:18px;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-main);font:inherit;outline:none}.search-results{margin-top:20px;display:grid;gap:12px}.search-result{padding:16px 18px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass-bg);line-height:1.8}.search-result small{display:block;opacity:.65}.notes-fab{z-index:850}.notes-workspace{display:none;position:fixed;inset:0;z-index:2000;background:var(--bg-gradient);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;flex-direction:column}.notes-workspace.open{display:flex}.notes-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--glass-border)}.notes-header strong{font-size:1.05rem}.notes-tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 14px}.notes-tabs button{white-space:nowrap}.notes-tabs button.active{background:var(--accent);color:white}.notes-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--glass-border)}.notes-toolbar label{display:flex;align-items:center;gap:5px;font-size:.78rem}.paper-stage{flex:1;overflow:auto;padding:14px;display:flex;justify-content:center;align-items:flex-start}.note-paper{position:relative;width:min(100%,850px);min-height:100%;height:100%;background:#fff;color:#172033;border-radius:5px;box-shadow:0 5px 25px #0002;overflow:hidden}.note-paper textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:#172033;padding:28px 30px;font:18px/1.9 system-ui;z-index:1;direction:rtl}.note-paper canvas{position:absolute;inset:0;width:100%;height:100%!important;z-index:2;touch-action:none}#notesCanvas{height:100%!important;background:transparent;border-radius:0}.notes-workspace.mode-type canvas{pointer-events:none}.notes-workspace.mode-draw textarea{pointer-events:none}.notes-workspace.mode-draw canvas{pointer-events:auto}@media(max-width:600px){.page-panel{margin:12px auto;padding:14px}.notes-header{flex-wrap:wrap}.notes-header strong{order:-1;width:100%;text-align:center}.notes-toolbar{gap:5px}.notes-toolbar .glass-btn{padding:7px 9px;font-size:.8rem}.paper-stage{padding:8px}.note-paper textarea{padding:18px;font-size:16px}}
+
+/* Fixes: keep planner visible, stable stats navigation, circular daily completion */
+.daily-progress-circle-wrap{display:flex;align-items:center;justify-content:center;gap:18px;padding:18px 14px;margin:14px auto 22px;max-width:520px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:22px}
+.daily-progress-circle{--progress:0%;width:112px;height:112px;flex:0 0 112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--progress),var(--glass-hover) 0);position:relative;transition:background .35s ease}
+.daily-progress-circle:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--modal-bg);border:1px solid var(--glass-border)}
+.daily-progress-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.daily-progress-inner strong{font-size:1.55rem;color:var(--accent);font-weight:900}
+.daily-progress-inner span{font-size:.72rem;opacity:.7}
+.daily-progress-copy{display:flex;flex-direction:column;gap:7px;text-align:right;line-height:1.6}
+.daily-progress-copy strong{font-size:.98rem}.daily-progress-copy span{font-size:.85rem;opacity:.75}.daily-progress-copy small{font-size:.72rem;opacity:.58}
+.progress-section .progress-track,.progress-section .progress-header{display:none!important}
+#profilePage .page-heading{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;justify-content:stretch;gap:12px;min-height:56px;position:relative;isolation:isolate;margin:0 0 26px;padding:4px 0}
+#profilePage .page-heading .glass-btn{position:relative;grid-column:1;grid-row:1;justify-self:start;align-self:center;white-space:nowrap;min-width:86px;z-index:2;margin:0}
+#profilePage .page-heading h2{position:relative;grid-column:2;grid-row:1;justify-self:start;min-width:0;margin:0;line-height:1.5;white-space:normal;z-index:1}
+#statsPage{overflow:visible;isolation:isolate}
+#statsPage .stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#statsPage .stat-box{min-width:0}
+.main-container{display:block}
+@media(max-width:560px){.daily-progress-circle-wrap{justify-content:flex-start;padding:14px;gap:14px}.daily-progress-circle{width:96px;height:96px;flex-basis:96px}.daily-progress-copy strong{font-size:.9rem}#statsPage .stat-grid{grid-template-columns:1fr}#profilePage .page-heading{gap:9px}#profilePage .page-heading .glass-btn{min-width:76px;padding:9px 11px}#profilePage .page-heading h2{font-size:1.15rem}}
+
+
+
+/* Clear subject navigation affordance: underline + subtle interactive chevron. */
+.subject-title.subject-open{display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:7px;transition:color .18s ease,transform .18s ease}
+.subject-title.subject-open::after{content:'‹';display:inline-grid;place-items:center;width:23px;height:23px;border:1px solid var(--glass-border);border-radius:50%;background:var(--glass-hover);color:var(--accent);font-size:1.1rem;font-weight:900;line-height:1;text-decoration:none;transition:background .18s ease,transform .18s ease}
+.subject-title.subject-open:hover{color:var(--accent);transform:translateX(-2px)}
+.subject-title.subject-open:hover::after{background:var(--accent);color:#fff;transform:translateX(-2px)}
+.subject-title.subject-open:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.subject-title:not(.subject-open){text-decoration:none}
+
+/* Home task visibility: searching is isolated to #searchPage and never filters the planner. */
+#tasksGrid .subject-card{display:block!important;visibility:visible!important;opacity:1!important}
+#tasksGrid .task-item{display:flex!important;visibility:visible!important;opacity:1!important}
+#searchPage #searchResults{display:grid}
+/* Edit action is placed directly above the task area, not in the bottom navigation. */
+.planner-edit-controls{display:flex;justify-content:flex-start;align-items:center;margin:0 0 12px;position:relative;z-index:2}
+.planner-edit-controls #topEditBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:112px;padding:10px 18px;border-radius:16px;font-weight:800;box-shadow:var(--card-shadow)}
+.planner-edit-controls #topEditBtn.on{background:var(--accent);color:#fff;border-color:transparent}
+@media(max-width:600px){.planner-edit-controls{margin-bottom:10px}.planner-edit-controls #topEditBtn{min-width:104px;padding:9px 15px}}
 </style>
 <section class="page-panel" id="profilePage"><div class="page-heading"><button class="glass-btn" onclick="showHome()">← رجوع</button><h2>الملف الشخصي</h2></div><div id="profileMount"></div></section>
 <section class="page-panel" id="searchPage"><div class="page-heading"><button class="glass-btn" onclick="showHome()">← رجوع</button><h2>البحث</h2></div><input id="searchPageInput" class="search-page-input" type="search" placeholder="اكتب اسم المهمة أو جزءًا منها…" oninput="renderSearchResults(this.value)"><div id="searchResults" class="search-results"></div></section>
 <div class="page-panel" id="subjectPage"><button class="glass-btn" onclick="closeSubjectPage()">← رجوع</button><h2 id="subjectPageTitle" style="margin:14px 0;color:var(--accent)"></h2><div id="subjectStats" class="stat-grid"></div><div class="subject-details"><h3>المهمات المتراكمة</h3><div id="overdueTasks"></div></div><div class="subject-details"><h3>مهمات المادة</h3><div id="subjectTaskList"></div><button class="glass-btn" id="showMoreSubject" onclick="showAllSubjectTasks()">المزيد</button></div><div class="subject-details"><h3>ملفات ومصادر المذاكرة</h3><input id="subjectFileInput" type="file" multiple accept="image/*,.pdf" onchange="attachSubjectFiles(event)"><input id="subjectVideoLink" class="glass-input" placeholder="رابط فيديو أو مصدر" style="margin-top:8px"><button class="glass-btn" onclick="addSubjectLink()">إضافة الرابط</button><div id="subjectResources"></div></div></div>
 <section class="page-panel" id="statsPage"><h2>الإحصائيات</h2><div class="stat-grid" id="overallStats"></div><div class="subject-details"><h3>التقدم الأسبوعي والشهري</h3><div id="periodStats"></div></div></section>
-<div class="bottom-nav"><button class="active" title="الرئيسية" onclick="showHome()">⌂</button><button title="الإحصائيات" onclick="showPage('statsPage',this)">▥</button><button title="التعديل" onclick="toggleEditMode();showHome()">✎</button><button title="الإعدادات" onclick="openModal('settingsModal')">⚙</button></div><button class="notes-fab" onclick="openNotes()" title="Notes">▤</button>
+<div class="bottom-nav"><button class="active" title="الرئيسية" onclick="showHome()">⌂</button><button title="الإحصائيات" onclick="showPage('statsPage',this)">▥</button><button title="الإعدادات" onclick="openModal('settingsModal')">⚙</button></div><button class="notes-fab" onclick="openNotes()" title="Notes">▤</button>
 <section class="notes-workspace" id="notesWorkspace" aria-label="دفتر الملاحظات"><header class="notes-header"><button class="glass-btn" onclick="closeNotes()">← رجوع</button><strong>دفتر الملاحظات</strong><button class="glass-btn" onclick="addNotePage()">＋ ورقة جديدة</button></header><div class="notes-tabs" id="notesTabs"></div><div class="notes-toolbar"><button class="glass-btn active" id="typeModeBtn" onclick="setNotesMode('type')">⌨ كتابة</button><button class="glass-btn" id="drawModeBtn" onclick="setNotesMode('draw')">✎ رسم</button><button class="glass-btn" onclick="setNoteTool('pen')">قلم</button><button class="glass-btn" onclick="setNoteTool('highlighter')">تمييز</button><button class="glass-btn" onclick="setNoteTool('eraser')">ممحاة</button><label>اللون <input type="color" id="penColor" value="#172554" onchange="setNoteColor('pen',this.value)"></label><label>الحجم <input type="range" min="1" max="30" value="3" onchange="setNoteSize('pen',this.value)"></label><button class="glass-btn" onclick="clearCurrentNoteDrawing()">مسح الرسم</button></div><main class="paper-stage"><article class="note-paper"><textarea id="typedNotes" placeholder="اكتب ملاحظاتك على هذه الورقة…" oninput="saveCurrentNoteText()"></textarea><canvas id="notesCanvas"></canvas></article></main></section>
 <script>
 (function(){
 const originalRender=window.renderDayContent;
 window.languageOf=s=>/[A-Za-z]/.test(s)&&!/[ء-ي]/.test(s)?'en':'ar';
 window.escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.renderDayContent=function(day){originalRender(day);const date=day||selectedDate;document.querySelectorAll('#tasksGrid .subject-card').forEach((card,si)=>{const sub=getDay(date)[si];if(!sub)return;const title=card.querySelector('.subject-title');title.classList.add('subject-open');title.onclick=()=>openSubjectPage(si);card.draggable=!!isEditMode;card.ondragstart=e=>{if(isEditMode)e.dataTransfer.setData('text/plain',JSON.stringify({kind:'subject',si}))};card.ondragover=e=>{if(isEditMode)e.preventDefault()};card.ondrop=e=>{if(!isEditMode)return;e.preventDefault();let d;try{d=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}const arr=getDay(date);if(d.kind==='subject'&&languageOf(arr[d.si].title)===languageOf(arr[si].title)){const x=arr.splice(d.si,1)[0];arr.splice(si,0,x);saveData();renderDayContent(date)}else if(d.kind==='task'){const task=arr[d.si]?.tasks[d.ti];if(!task||languageOf(task.text)!==languageOf(arr[si].title))return alert('لا يمكن نقل المهمة إلى فئة بلغة مختلفة');arr[d.si].tasks.splice(d.ti,1);arr[si].tasks.push(task);saveData();renderDayContent(date)}};
+window.renderDayContent=function(day){originalRender(day);const date=day||selectedDate;document.querySelectorAll('#tasksGrid .subject-card').forEach((card,si)=>{card.style.removeProperty('display');card.querySelectorAll('.task-item').forEach(li=>li.style.removeProperty('display'));const sub=getDay(date)[si];if(!sub)return;const title=card.querySelector('.subject-title');title.classList.toggle('subject-open',!isEditMode);title.setAttribute('role',isEditMode?'':'button');title.setAttribute('aria-label',isEditMode?'':'فتح صفحة مادة '+sub.title);title.setAttribute('tabindex',isEditMode?'-1':'0');title.onclick=()=>{if(!isEditMode)openSubjectPage(si)};title.onkeydown=e=>{if(!isEditMode&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSubjectPage(si)}};card.draggable=!!isEditMode;card.ondragstart=e=>{if(isEditMode)e.dataTransfer.setData('text/plain',JSON.stringify({kind:'subject',si}))};card.ondragover=e=>{if(isEditMode)e.preventDefault()};card.ondrop=e=>{if(!isEditMode)return;e.preventDefault();let d;try{d=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}const arr=getDay(date);if(d.kind==='subject'&&languageOf(arr[d.si].title)===languageOf(arr[si].title)){const x=arr.splice(d.si,1)[0];arr.splice(si,0,x);saveData();renderDayContent(date)}else if(d.kind==='task'){const task=arr[d.si]?.tasks[d.ti];if(!task||languageOf(task.text)!==languageOf(arr[si].title))return alert('لا يمكن نقل المهمة إلى فئة بلغة مختلفة');arr[d.si].tasks.splice(d.ti,1);arr[si].tasks.push(task);saveData();renderDayContent(date)}};
 card.querySelectorAll('.task-item').forEach((li,ti)=>{const task=sub.tasks[ti];li.draggable=!!isEditMode;li.ondragstart=e=>{if(isEditMode)e.dataTransfer.setData('text/plain',JSON.stringify({kind:'task',si,ti}))};li.ondragover=e=>{if(isEditMode)e.preventDefault()};li.ondrop=e=>{if(!isEditMode)return;e.preventDefault();e.stopPropagation();let d;try{d=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}if(d.kind!=='task')return;const arr=getDay(date),src=arr[d.si],dst=arr[si],moving=src?.tasks[d.ti];if(!moving||languageOf(moving.text)!==languageOf(task.text))return alert('لا يمكن نقل مهمة إلى مهمة بلغة مختلفة');src.tasks.splice(d.ti,1);const at=dst.tasks.indexOf(task);dst.tasks.splice(at,0,moving);saveData();renderDayContent(date)};if(isEditMode){const meta=document.createElement('div');meta.className='task-meta';const a=document.createElement('input');a.type='time';a.value=task.from||'';a.title='من';a.onchange=()=>{task.from=a.value;saveData();};const b=document.createElement('input');b.type='time';b.value=task.to||'';b.title='إلى';b.onchange=()=>{task.to=b.value;saveData();};const seq=document.createElement('button');seq.className='glass-btn serial-btn';seq.textContent='123 تسلسل';seq.onclick=()=>sequenceNumbers(task,date);meta.append('من ',a,' إلى ',b,seq);li.querySelector('.task-left').append(meta)}else if(task.from||task.to){const tm=document.createElement('small');tm.textContent=(task.from||'—')+' – '+(task.to||'—');li.querySelector('.task-left').append(tm)}})});refreshTaskCountdown();updateOverallStats()};
 window.filterTasks=q=>{q=q.toLowerCase().trim();const f=$('taskStatusFilter')?.value||'all';document.querySelectorAll('#tasksGrid .subject-card').forEach(c=>{let found=false;c.querySelectorAll('.task-item').forEach(li=>{let ok=li.querySelector('.task-text').textContent.toLowerCase().includes(q),done=li.classList.contains('completed');ok=ok&&(f==='all'||(f==='done'&&done)||(f==='todo'&&!done));li.style.display=ok?'':'none';found ||=ok});c.style.display=found||(!q&&f==='all')?'':'none'})};
-window.showHome=()=>{document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));document.querySelector('.main-container').style.display='';document.querySelector('.hero-section').style.display=''};
-window.showPage=(id,btn)=>{document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));document.querySelector('.main-container').style.display='none';document.querySelector('.hero-section').style.display='none';$(id).classList.add('active');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');updateOverallStats()};
+window.showHome=()=>{document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));const main=document.querySelector('.main-container'),hero=document.querySelector('.hero-section');if(main)main.style.display='';if(hero)hero.style.display='';document.querySelectorAll('.bottom-nav button').forEach((x,i)=>x.classList.toggle('active',i===0));try{renderDayContent(selectedDate);document.querySelectorAll('#tasksGrid .subject-card,#tasksGrid .task-item').forEach(x=>x.style.removeProperty('display'))}catch(err){console.error('Home render error:',err)}};
+window.showPage=(id,btn)=>{const page=document.getElementById(id);if(!page)return;document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));const main=document.querySelector('.main-container'),hero=document.querySelector('.hero-section');if(main)main.style.display='none';if(hero)hero.style.display='none';page.classList.add('active');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='statsPage')updateOverallStats()};
 window.openSubjectPage=i=>{window.currentSubjectIndex=i;document.querySelector('.main-container').style.display='none';document.querySelector('.hero-section').style.display='none';document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));$('subjectPage').classList.add('active');renderSubjectDetails()};window.closeSubjectPage=showHome;
 window.renderSubjectDetails=()=>{const s=getDay()[currentSubjectIndex];if(!s)return;$('subjectPageTitle').textContent=s.title;const tasks=s.tasks,done=tasks.filter(t=>t.done).length;$('subjectStats').innerHTML=`<div class="stat-box">كل المهمات <b>${tasks.length}</b></div><div class="stat-box">مكتملة <b>${done}</b></div><div class="stat-box">التقدم <b>${tasks.length?Math.round(done/tasks.length*100):0}%</b></div>`;const overdue=[];Object.entries(plannerData).filter(([k])=>k<toKey(new Date())).forEach(([k,subs])=>{const old=Array.isArray(subs)?subs.find(x=>x.id===s.id):null;(old?.tasks||[]).filter(t=>!t.done).forEach(t=>overdue.push({date:k,text:t.text}))});$('overdueTasks').innerHTML=overdue.map(t=>'<p>• '+t.date+' — '+escapeHtml(t.text)+'</p>').join('')||'لا توجد مهمات متراكمة مسجلة';$('subjectTaskList').innerHTML=tasks.slice(0,5).map(t=>'<p>'+(t.done?'✓ ':'○ ')+escapeHtml(t.text)+'</p>').join('');$('showMoreSubject').style.display=tasks.length>5?'':'none';$('subjectResources').innerHTML=(s.resources||[]).map((r,i)=>r.type==='link'?'<p><a href="'+r.url+'" target="_blank">'+escapeHtml(r.url)+'</a></p>':'<p>'+escapeHtml(r.name)+' <button onclick="openSubjectResource('+i+')">فتح</button></p>').join('')};
 window.showAllSubjectTasks=()=>{$('subjectTaskList').innerHTML=getDay()[currentSubjectIndex].tasks.map(t=>'<p>'+(t.done?'✓ ':'○ ')+escapeHtml(t.text)+'</p>').join('');$('showMoreSubject').style.display='none'};
 window.attachSubjectFiles=e=>{const s=getDay()[currentSubjectIndex];s.resources=s.resources||[];[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{s.resources.push({type:'file',name:f.name,data:r.result});saveData();renderSubjectDetails()};r.readAsDataURL(f)})};window.openSubjectResource=i=>{const r=getDay()[currentSubjectIndex].resources[i];if(!r)return;const w=window.open();if(w)w.location.href=r.data};window.addSubjectLink=()=>{let v=$('subjectVideoLink').value.trim();if(!v)return;const s=getDay()[currentSubjectIndex];s.resources=s.resources||[];s.resources.push({type:'link',url:v});$('subjectVideoLink').value='';saveData();renderSubjectDetails()};
 window.sequenceNumbers=(task,key)=>{const nums=[...task.text.matchAll(/\d+/g)].map(x=>x[0]);if(!nums.length)return alert('لا تحتوي المهمة على أرقام');const v=prompt('اختر الأرقام التي تريد تسلسلها مفصولة بفاصلة: '+nums.join('، '),nums.join(','));if(v===null)return;const chosen=v.split(',').map(x=>x.trim()).filter(x=>nums.includes(x));if(!chosen.length)return alert('لم يتم اختيار رقم صحيح');const d=parseKey(key),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();for(let n=d.getDate();n<=last;n++){const k=toKey(new Date(d.getFullYear(),d.getMonth(),n));let found=false;getDay(k).forEach(s=>s.tasks.forEach(t=>{if(t.id===task.id){t.text=t.text.replace(/\d+/g,m=>chosen.includes(m)?String(+m+n-d.getDate()):m);found=true}}));if(!found){const base=getDay(key).find(s=>s.tasks.some(t=>t.id===task.id));const target=getDay(k).find(s=>base&&s.id===base.id);if(target){const copy={...task,done:false,text:task.text.replace(/\d+/g,m=>chosen.includes(m)?String(+m+n-d.getDate()):m)};target.tasks.push(copy)}}}saveData();renderDayContent()};
 window.refreshTaskCountdown=()=>{const a=[];Object.entries(plannerData).forEach(([d,ss])=>ss.forEach(s=>s.tasks.forEach(t=>{if(!t.done&&t.from)a.push({dt:d+'T'+t.from,text:t.text})})));a.sort((x,y)=>x.dt.localeCompare(y.dt));const n=a.find(x=>new Date(x.dt)>new Date());$('nextTaskCountdown').textContent=n?'المهمة التالية بعد '+Math.floor((new Date(n.dt)-new Date())/36e5)+' ساعة · '+n.text.slice(0,28):'لا توجد مهمة قادمة بوقت محدد'};
-window.updateOverallStats=()=>{const a=Object.values(plannerData).flatMap(ss=>ss.flatMap(s=>s.tasks)),d=a.filter(t=>t.done).length;$('overallStats').innerHTML=`<div class="stat-box">المهمات <b>${a.length}</b></div><div class="stat-box">المكتملة <b>${d}</b></div><div class="stat-box">التقدم <b>${a.length?Math.round(d/a.length*100):0}%</b></div>`;$('periodStats').textContent='إحصائيات الخطة المحفوظة على هذا الجهاز.'};
+window.updateOverallStats=()=>{try{const days=Object.values(plannerData||{});const a=days.flatMap(ss=>(Array.isArray(ss)?ss:[]).flatMap(sub=>(Array.isArray(sub?.tasks)?sub.tasks:[])));const d=a.filter(t=>t&&t.done).length;const overall=$('overallStats'),period=$('periodStats');if(overall)overall.innerHTML=`<div class="stat-box">إجمالي المهام <b>${a.length}</b></div><div class="stat-box">المكتملة <b>${d}</b></div><div class="stat-box">نسبة الإنجاز <b>${a.length?Math.round(d/a.length*100):0}%</b></div>`;if(period)period.textContent='إحصائيات الخطة المحفوظة على هذا الجهاز.';}catch(err){console.error('Stats calculation error:',err);const period=$('periodStats');if(period)period.textContent='تعذر تحديث الإحصائيات مؤقتًا؛ مهامك لم تُحذف.';}};
 window.openNotes=()=>{$('notesModal').classList.add('open');$('typedNotes').value=localStorage.getItem('elbialy_typed_notes')||'';initNotes()};let ctx,tool='pen',styles={pen:{color:'#172554',size:3},highlighter:{color:'#ffe66d',size:18},eraser:{color:'#fff',size:20}};window.setNoteTool=x=>tool=x;window.setNoteColor=(x,c)=>styles[x].color=c;window.setNoteSize=(x,n)=>styles[x].size=+n;window.initNotes=()=>{const c=$('notesCanvas');if(c.dataset.init)return;let r=c.getBoundingClientRect(),ratio=devicePixelRatio||1;c.width=r.width*ratio;c.height=r.height*ratio;ctx=c.getContext('2d');ctx.scale(ratio,ratio);let down=false;const pos=e=>{let b=c.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};c.onpointermove=e=>{if(!down)return;let p=pos(e),z=styles[tool];ctx.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';ctx.globalAlpha=tool==='highlighter'?.3:1;ctx.strokeStyle=z.color;ctx.lineWidth=z.size;ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke()};c.onpointerup=()=>{down=false;ctx.globalAlpha=1};c.dataset.init='1'};window.clearNotes=()=>{if(ctx)ctx.clearRect(0,0,$('notesCanvas').width,$('notesCanvas').height)};
 window.downloadBlob=(b,n)=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};window.exportFullBackup=()=>downloadBlob(new Blob([JSON.stringify({plannerData,template:localStorage.getItem('elbialy_template'),profile:localStorage.getItem('elbialy_profile')})],{type:'application/json'}),'Elbialy-Backup.json');window.importFullBackup=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.plannerData)throw 0;plannerData=d.plannerData;localStorage.setItem('elbialy_data_dates',JSON.stringify(plannerData));if(d.template)localStorage.setItem('elbialy_template',d.template);if(d.profile)localStorage.setItem('elbialy_profile',d.profile);renderDayContent();loadProfile();alert('تم استيراد النسخة الاحتياطية')}catch(_){alert('ملف غير صالح')}};r.readAsText(f)};
 window.exportJPG=()=>{const c=document.createElement('canvas'),cards=[...document.querySelectorAll('.subject-card')];c.width=1000;c.height=100+cards.length*120;const x=c.getContext('2d');x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);x.fillStyle='white';x.font='bold 28px Arial';x.fillText('Elbialy - Study Plan',30,45);cards.forEach((v,i)=>{x.font='bold 22px Arial';x.fillText(v.querySelector('.subject-title').textContent,30,90+i*120);x.font='18px Arial';x.fillText([...v.querySelectorAll('.task-text')].map(z=>z.textContent).join(' • ').slice(0,100),40,120+i*120)});c.toBlob(b=>downloadBlob(b,'Elbialy-Plan.jpg'),'image/jpeg')};
@@ -1692,6 +1725,55 @@ function setupNotebookCanvas(){const c=$('notesCanvas');if(c.dataset.bound)retur
 setupNotebookCanvas();
 const profileSettingsGroup=document.querySelector('[data-i18n="profileSection"]')?.closest('.settings-cat');if(profileSettingsGroup)$('profileMount').appendChild(profileSettingsGroup);settingsMenu();
 
+})();
+</script>
+
+
+<script>
+/* Reliable first-load planner rendering: tasks must be visible without entering edit mode. */
+(function(){
+  function restorePlannerOnEntry(){
+    try {
+      if (typeof window.isEditMode !== 'undefined') window.isEditMode = false;
+      const grid = document.getElementById('tasksGrid');
+      if (!grid) return;
+      if (typeof window.showHome === 'function') window.showHome();
+      else if (typeof window.renderDayContent === 'function') window.renderDayContent(window.selectedDate);
+      /* Clear stale inline hiding left by a previous search/filter state. */
+      grid.querySelectorAll('.subject-card, .task-item, .task-list').forEach(el => {
+        el.style.removeProperty('display');
+        el.style.removeProperty('visibility');
+        el.style.removeProperty('opacity');
+      });
+      grid.querySelectorAll('.subject-card').forEach(card => {
+        card.style.setProperty('display','block','important');
+        card.style.setProperty('visibility','visible','important');
+        card.style.setProperty('opacity','1','important');
+      });
+      grid.querySelectorAll('.task-item').forEach(item => {
+        item.style.setProperty('display','flex','important');
+        item.style.setProperty('visibility','visible','important');
+        item.style.setProperty('opacity','1','important');
+      });
+      grid.querySelectorAll('.task-list').forEach(list => {
+        list.style.setProperty('display','flex','important');
+        list.style.setProperty('visibility','visible','important');
+      });
+      const editBanner=document.getElementById('editBanner');
+      if(editBanner) editBanner.classList.remove('visible');
+      const editBtn=document.getElementById('topEditBtn');
+      if(editBtn) editBtn.classList.remove('on');
+      const editText=document.getElementById('topEditText');
+      if(editText && typeof window.t==='function') editText.textContent=window.t('editBtn');
+    } catch(error) {
+      console.error('Elbialy first-load display recovery:', error);
+      /* Last-resort render: do not let a secondary widget prevent the planner from appearing. */
+      try { if(typeof window.renderDayContent==='function') window.renderDayContent(window.selectedDate); } catch(renderError) { console.error('Elbialy task render failed:',renderError); }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',restorePlannerOnEntry,{once:true});
+  else restorePlannerOnEntry();
+  window.addEventListener('pageshow',restorePlannerOnEntry);
 })();
 </script>
 
