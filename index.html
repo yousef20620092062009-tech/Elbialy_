@@ -770,7 +770,7 @@
             <span id="topUserName" class="user-mini-name" data-i18n="defaultUser">user</span>
         </div>
 
-        <div class="top-actions">
+        <div class="top-actions" style="display:none">
             <button class="glass-btn" id="topEditBtn" onclick="toggleEditMode()">
                 <span>✏️</span> <span class="btn-txt" id="topEditText">تعديل</span>
             </button>
@@ -785,9 +785,7 @@
 
     <header class="hero-section">
         <div class="hero-card">
-            <span class="hero-small-top" data-i18n="platformWord">منصة</span>
-            <h1 class="hero-brand">Elbialy</h1>
-            <p class="hero-subtitle" data-i18n="heroSubtitle">لبناء خطتك الدراسية</p>
+            <h1 class="hero-brand" style="font-size:clamp(1.8rem,6vw,2.8rem);margin-bottom:6px">أنشئ خطتك الدراسية</h1><p id="nextTaskCountdown" style="font-size:.78rem;opacity:.6;margin-bottom:18px">المهمة التالية</p>
             
             <a href="#planner-area" class="scroll-down-btn" onclick="playClickSound('pop')">
                 <span data-i18n="startNow">اسحب للأسفل لبدء خطتك</span>
@@ -797,6 +795,7 @@
     </header>
 
     <main class="main-container" id="planner-area">
+        <div class="search-wrap"><span>⌕</span><input id="taskSearch" type="search" placeholder="ابحث عن مهمة محددة…" oninput="filterTasks(this.value)"><select id="taskStatusFilter" onchange="filterTasks(document.getElementById('taskSearch').value)" style="max-width:125px;background:transparent;color:var(--text-main);border:0"><option value="all">كل المهام</option><option value="done">مكتملة</option><option value="todo">غير مكتملة</option></select></div>
         <div class="month-bar">
             <button class="glass-btn" onclick="shiftMonth(-1)"><span class="flip">❯</span></button>
             <span class="month-label" id="monthLabel"></span>
@@ -806,14 +805,8 @@
             </label>
             <button class="glass-btn" onclick="goToday()" data-i18n="calToday">اليوم</button>
         </div>
-        <div class="days-strip-wrapper">
-            <div class="days-strip" id="daysStrip"></div>
-        </div>
-
-        <section class="tip-card">
-            <span style="font-size:1.6rem">💡</span>
-            <div><b data-i18n="tipTitle">نصيحة اليوم</b><span id="tipText"></span></div>
-        </section>
+        <section class="tip-card compact-tip"><span>💡</span><div><b data-i18n="tipTitle">نصيحة اليوم</b><span id="tipText"></span></div></section>
+        <div class="days-strip-wrapper"><div class="days-strip" id="daysStrip"></div></div>
 
         <section class="progress-section">
             <div class="progress-header">
@@ -872,6 +865,7 @@
                             📷 <span id="uploadPhotoText">اختر صورتك الشخصية</span>
                             <input type="file" accept="image/*" style="display: none;" onchange="handleAvatarUpload(event)">
                         </label>
+                        <button class="glass-btn" style="justify-content:center" onclick="logoutLocal()">↪ تسجيل الخروج</button>
                         <button id="removeAvatarBtn" class="glass-btn" style="display:none; justify-content: center; font-size: 0.82rem; color:#ef4444;" onclick="removeAvatar()">
                             🗑️ <span data-i18n="removePhoto">حذف الصورة</span>
                         </button>
@@ -929,11 +923,8 @@
                 </div>
             </div>
 
-            <div class="settings-group settings-cat">
-                <span class="settings-label" data-i18n="installSection">📲 حفظ المنصة كاختصار</span>
-                <button class="glass-btn" style="width:100%;justify-content:center" onclick="installApp()" data-i18n="installBtn">إضافة إلى الشاشة الرئيسية</button>
-            </div>
-
+            <div class="settings-group settings-cat"><span class="settings-label">📦 النسخ الاحتياطي ونقل الحساب</span><button class="glass-btn" style="width:100%;justify-content:center;margin-bottom:8px" onclick="exportFullBackup()">حفظ نسخة احتياطية كاملة</button><label class="glass-btn" style="width:100%;justify-content:center">استعادة / نقل الحساب من ملف<input type="file" accept="application/json" hidden onchange="importFullBackup(event)"></label><small>النقل يتم بملف محلي؛ لا يوجد تسجيل سحابي أثناء العمل دون إنترنت.</small></div>
+            <div class="settings-group settings-cat"><span class="settings-label">📤 التصدير</span><button class="glass-btn" style="width:100%;justify-content:center;margin-bottom:8px" onclick="printSchedule()">تصدير PDF</button><button class="glass-btn" style="width:100%;justify-content:center" onclick="exportJPG()">تصدير صورة JPG</button></div>
             <div class="settings-group settings-cat" style="margin-bottom: 0;">
                 <span class="settings-label" data-i18n="langSection">🌐 اللغة / Language</span>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1402,6 +1393,7 @@
         }
 
         function deleteSubject(sIdx) {
+            if(!confirm('هل تريد حذف المادة وكل مهماتها؟')) return;
             playClickSound('click');
             getDay().splice(sIdx, 1);
             saveData();
@@ -1420,6 +1412,7 @@
         }
 
         function deleteTask(sIdx, tIdx) {
+            if(!confirm('هل تريد حذف هذه المهمة؟')) return;
             playClickSound('click');
             getDay()[sIdx].tasks.splice(tIdx, 1);
             saveData();
@@ -1638,5 +1631,36 @@
             if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
         });
     </script>
+<style>
+.top-bar{justify-content:space-between;top:8px;padding:8px 16px;border:0;background:transparent;box-shadow:none;backdrop-filter:none}.top-bar:before{content:"Elbialy";font-size:1.2rem;font-weight:900;color:var(--accent);direction:ltr;order:0}.user-mini-avatar{border:0}.hero-section{min-height:50vh}.hero-card{padding:28px 20px}.search-wrap{display:flex;align-items:center;gap:10px;width:min(100%,700px);margin:-5px auto 22px;padding:12px 18px;border:1px solid var(--glass-border);border-radius:28px;background:var(--glass-bg);backdrop-filter:blur(18px)}.search-wrap input{border:0;outline:0;background:transparent;color:var(--text-main);width:100%;font:inherit}.compact-tip{padding:8px 14px;margin:0 0 12px;border-radius:16px;font-size:.8rem}.compact-tip b{display:inline;margin-inline-end:6px}.task-meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:.75rem}.task-meta input{width:94px;padding:4px;border-radius:8px;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-main)}.serial-btn{font-size:.7rem;padding:5px 8px}.dragging{opacity:.35}.subject-open{cursor:pointer}.bottom-nav{position:fixed;z-index:800;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:7px 12px;border:1px solid var(--glass-border);border-radius:30px;background:var(--modal-bg);backdrop-filter:blur(18px);box-shadow:var(--card-shadow)}.bottom-nav button{width:46px;height:42px;border:0;border-radius:18px;background:transparent;color:var(--text-main);font-size:1.2rem}.bottom-nav button.active{background:var(--accent);color:white}body{padding-bottom:75px}.page-panel{display:none;max-width:1000px;margin:15px auto;padding:16px}.page-panel.active{display:block}.notes-fab{position:fixed;z-index:700;left:15px;bottom:85px;width:52px;height:52px;border:0;border-radius:50%;background:var(--accent);color:white;font-size:1.3rem}#notesCanvas{width:100%;height:48vh;background:#fff;border-radius:12px;touch-action:none}.note-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat-box,.subject-details{padding:14px;border-radius:15px;background:var(--glass-hover);border:1px solid var(--glass-border);margin:10px 0}@media(max-width:600px){.hero-section{min-height:42vh}.bottom-nav{width:calc(100% - 24px);justify-content:space-around}.bottom-nav button{flex:1}}
+</style>
+<div class="page-panel" id="subjectPage"><button class="glass-btn" onclick="closeSubjectPage()">← رجوع</button><h2 id="subjectPageTitle" style="margin:14px 0;color:var(--accent)"></h2><div id="subjectStats" class="stat-grid"></div><div class="subject-details"><h3>المهمات المتراكمة</h3><div id="overdueTasks"></div></div><div class="subject-details"><h3>مهمات المادة</h3><div id="subjectTaskList"></div><button class="glass-btn" id="showMoreSubject" onclick="showAllSubjectTasks()">المزيد</button></div><div class="subject-details"><h3>ملفات ومصادر المذاكرة</h3><input id="subjectFileInput" type="file" multiple accept="image/*,.pdf" onchange="attachSubjectFiles(event)"><input id="subjectVideoLink" class="glass-input" placeholder="رابط فيديو أو مصدر" style="margin-top:8px"><button class="glass-btn" onclick="addSubjectLink()">إضافة الرابط</button><div id="subjectResources"></div></div></div>
+<section class="page-panel" id="statsPage"><h2>الإحصائيات</h2><div class="stat-grid" id="overallStats"></div><div class="subject-details"><h3>التقدم الأسبوعي والشهري</h3><div id="periodStats"></div></div></section>
+<div class="bottom-nav"><button class="active" title="الرئيسية" onclick="showHome()">⌂</button><button title="الإحصائيات" onclick="showPage('statsPage',this)">▥</button><button title="التعديل" onclick="toggleEditMode();showHome()">✎</button><button title="الإعدادات" onclick="openModal('settingsModal')">⚙</button></div><button class="notes-fab" onclick="openNotes()" title="Notes">▤</button>
+<div class="modal-overlay" id="notesModal"><div class="modal-box" style="max-width:900px"><div class="modal-header"><h2>Notes</h2><button class="icon-btn" onclick="closeModal('notesModal')">✕</button></div><div class="note-toolbar"><button class="glass-btn" onclick="setNoteTool('pen')">✎ قلم</button><button class="glass-btn" onclick="setNoteTool('highlighter')">▰ هايلايتر</button><button class="glass-btn" onclick="setNoteTool('eraser')">⌫ ممحاة</button><label>لون القلم <input type="color" id="penColor" value="#172554" onchange="setNoteColor('pen',this.value)"></label><label>حجم القلم <input type="range" min="1" max="20" value="3" onchange="setNoteSize('pen',this.value)"></label><label>لون الهايلايتر <input type="color" value="#ffe66d" onchange="setNoteColor('highlighter',this.value)"></label><label>حجم الهايلايتر <input type="range" min="5" max="40" value="18" onchange="setNoteSize('highlighter',this.value)"></label><button class="glass-btn" onclick="clearNotes()">مسح الكل</button></div><textarea id="typedNotes" class="glass-input" rows="3" placeholder="اكتب ملاحظاتك هنا…" oninput="localStorage.setItem('elbialy_typed_notes',this.value)"></textarea><canvas id="notesCanvas"></canvas></div></div>
+<script>
+(function(){
+const originalRender=window.renderDayContent;
+window.languageOf=s=>/[A-Za-z]/.test(s)&&!/[ء-ي]/.test(s)?'en':'ar';
+window.escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.renderDayContent=function(day){originalRender(day);const date=day||selectedDate;document.querySelectorAll('#tasksGrid .subject-card').forEach((card,si)=>{const sub=getDay(date)[si];if(!sub)return;const title=card.querySelector('.subject-title');title.classList.add('subject-open');title.onclick=()=>openSubjectPage(si);card.draggable=!!isEditMode;card.ondragstart=e=>{if(isEditMode)e.dataTransfer.setData('text/plain',JSON.stringify({kind:'subject',si}))};card.ondragover=e=>{if(isEditMode)e.preventDefault()};card.ondrop=e=>{if(!isEditMode)return;e.preventDefault();let d;try{d=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}const arr=getDay(date);if(d.kind==='subject'&&languageOf(arr[d.si].title)===languageOf(arr[si].title)){const x=arr.splice(d.si,1)[0];arr.splice(si,0,x);saveData();renderDayContent(date)}else if(d.kind==='task'){const task=arr[d.si]?.tasks[d.ti];if(!task||languageOf(task.text)!==languageOf(arr[si].title))return alert('لا يمكن نقل المهمة إلى فئة بلغة مختلفة');arr[d.si].tasks.splice(d.ti,1);arr[si].tasks.push(task);saveData();renderDayContent(date)}};
+card.querySelectorAll('.task-item').forEach((li,ti)=>{const task=sub.tasks[ti];li.draggable=!!isEditMode;li.ondragstart=e=>{if(isEditMode)e.dataTransfer.setData('text/plain',JSON.stringify({kind:'task',si,ti}))};li.ondragover=e=>{if(isEditMode)e.preventDefault()};li.ondrop=e=>{if(!isEditMode)return;e.preventDefault();e.stopPropagation();let d;try{d=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(_){return}if(d.kind!=='task')return;const arr=getDay(date),src=arr[d.si],dst=arr[si],moving=src?.tasks[d.ti];if(!moving||languageOf(moving.text)!==languageOf(task.text))return alert('لا يمكن نقل مهمة إلى مهمة بلغة مختلفة');src.tasks.splice(d.ti,1);const at=dst.tasks.indexOf(task);dst.tasks.splice(at,0,moving);saveData();renderDayContent(date)};if(isEditMode){const meta=document.createElement('div');meta.className='task-meta';const a=document.createElement('input');a.type='time';a.value=task.from||'';a.title='من';a.onchange=()=>{task.from=a.value;saveData();};const b=document.createElement('input');b.type='time';b.value=task.to||'';b.title='إلى';b.onchange=()=>{task.to=b.value;saveData();};const seq=document.createElement('button');seq.className='glass-btn serial-btn';seq.textContent='123 تسلسل';seq.onclick=()=>sequenceNumbers(task,date);meta.append('من ',a,' إلى ',b,seq);li.querySelector('.task-left').append(meta)}else if(task.from||task.to){const tm=document.createElement('small');tm.textContent=(task.from||'—')+' – '+(task.to||'—');li.querySelector('.task-left').append(tm)}})});refreshTaskCountdown();updateOverallStats()};
+window.filterTasks=q=>{q=q.toLowerCase().trim();const f=$('taskStatusFilter')?.value||'all';document.querySelectorAll('#tasksGrid .subject-card').forEach(c=>{let found=false;c.querySelectorAll('.task-item').forEach(li=>{let ok=li.querySelector('.task-text').textContent.toLowerCase().includes(q),done=li.classList.contains('completed');ok=ok&&(f==='all'||(f==='done'&&done)||(f==='todo'&&!done));li.style.display=ok?'':'none';found ||=ok});c.style.display=found||(!q&&f==='all')?'':'none'})};
+window.showHome=()=>{document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));document.querySelector('.main-container').style.display='';document.querySelector('.hero-section').style.display=''};
+window.showPage=(id,btn)=>{document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));document.querySelector('.main-container').style.display='none';document.querySelector('.hero-section').style.display='none';$(id).classList.add('active');document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');updateOverallStats()};
+window.openSubjectPage=i=>{window.currentSubjectIndex=i;document.querySelector('.main-container').style.display='none';document.querySelector('.hero-section').style.display='none';document.querySelectorAll('.page-panel').forEach(x=>x.classList.remove('active'));$('subjectPage').classList.add('active');renderSubjectDetails()};window.closeSubjectPage=showHome;
+window.renderSubjectDetails=()=>{const s=getDay()[currentSubjectIndex];if(!s)return;$('subjectPageTitle').textContent=s.title;const tasks=s.tasks,done=tasks.filter(t=>t.done).length;$('subjectStats').innerHTML=`<div class="stat-box">كل المهمات <b>${tasks.length}</b></div><div class="stat-box">مكتملة <b>${done}</b></div><div class="stat-box">التقدم <b>${tasks.length?Math.round(done/tasks.length*100):0}%</b></div>`;const overdue=[];Object.entries(plannerData).filter(([k])=>k<toKey(new Date())).forEach(([k,subs])=>{const old=Array.isArray(subs)?subs.find(x=>x.id===s.id):null;(old?.tasks||[]).filter(t=>!t.done).forEach(t=>overdue.push({date:k,text:t.text}))});$('overdueTasks').innerHTML=overdue.map(t=>'<p>• '+t.date+' — '+escapeHtml(t.text)+'</p>').join('')||'لا توجد مهمات متراكمة مسجلة';$('subjectTaskList').innerHTML=tasks.slice(0,5).map(t=>'<p>'+(t.done?'✓ ':'○ ')+escapeHtml(t.text)+'</p>').join('');$('showMoreSubject').style.display=tasks.length>5?'':'none';$('subjectResources').innerHTML=(s.resources||[]).map((r,i)=>r.type==='link'?'<p><a href="'+r.url+'" target="_blank">'+escapeHtml(r.url)+'</a></p>':'<p>'+escapeHtml(r.name)+' <button onclick="openSubjectResource('+i+')">فتح</button></p>').join('')};
+window.showAllSubjectTasks=()=>{$('subjectTaskList').innerHTML=getDay()[currentSubjectIndex].tasks.map(t=>'<p>'+(t.done?'✓ ':'○ ')+escapeHtml(t.text)+'</p>').join('');$('showMoreSubject').style.display='none'};
+window.attachSubjectFiles=e=>{const s=getDay()[currentSubjectIndex];s.resources=s.resources||[];[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{s.resources.push({type:'file',name:f.name,data:r.result});saveData();renderSubjectDetails()};r.readAsDataURL(f)})};window.openSubjectResource=i=>{const r=getDay()[currentSubjectIndex].resources[i];if(!r)return;const w=window.open();if(w)w.location.href=r.data};window.addSubjectLink=()=>{let v=$('subjectVideoLink').value.trim();if(!v)return;const s=getDay()[currentSubjectIndex];s.resources=s.resources||[];s.resources.push({type:'link',url:v});$('subjectVideoLink').value='';saveData();renderSubjectDetails()};
+window.sequenceNumbers=(task,key)=>{const nums=[...task.text.matchAll(/\d+/g)].map(x=>x[0]);if(!nums.length)return alert('لا تحتوي المهمة على أرقام');const v=prompt('اختر الأرقام التي تريد تسلسلها مفصولة بفاصلة: '+nums.join('، '),nums.join(','));if(v===null)return;const chosen=v.split(',').map(x=>x.trim()).filter(x=>nums.includes(x));if(!chosen.length)return alert('لم يتم اختيار رقم صحيح');const d=parseKey(key),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();for(let n=d.getDate();n<=last;n++){const k=toKey(new Date(d.getFullYear(),d.getMonth(),n));let found=false;getDay(k).forEach(s=>s.tasks.forEach(t=>{if(t.id===task.id){t.text=t.text.replace(/\d+/g,m=>chosen.includes(m)?String(+m+n-d.getDate()):m);found=true}}));if(!found){const base=getDay(key).find(s=>s.tasks.some(t=>t.id===task.id));const target=getDay(k).find(s=>base&&s.id===base.id);if(target){const copy={...task,done:false,text:task.text.replace(/\d+/g,m=>chosen.includes(m)?String(+m+n-d.getDate()):m)};target.tasks.push(copy)}}}saveData();renderDayContent()};
+window.refreshTaskCountdown=()=>{const a=[];Object.entries(plannerData).forEach(([d,ss])=>ss.forEach(s=>s.tasks.forEach(t=>{if(!t.done&&t.from)a.push({dt:d+'T'+t.from,text:t.text})})));a.sort((x,y)=>x.dt.localeCompare(y.dt));const n=a.find(x=>new Date(x.dt)>new Date());$('nextTaskCountdown').textContent=n?'المهمة التالية بعد '+Math.floor((new Date(n.dt)-new Date())/36e5)+' ساعة · '+n.text.slice(0,28):'لا توجد مهمة قادمة بوقت محدد'};
+window.updateOverallStats=()=>{const a=Object.values(plannerData).flatMap(ss=>ss.flatMap(s=>s.tasks)),d=a.filter(t=>t.done).length;$('overallStats').innerHTML=`<div class="stat-box">المهمات <b>${a.length}</b></div><div class="stat-box">المكتملة <b>${d}</b></div><div class="stat-box">التقدم <b>${a.length?Math.round(d/a.length*100):0}%</b></div>`;$('periodStats').textContent='إحصائيات الخطة المحفوظة على هذا الجهاز.'};
+window.openNotes=()=>{$('notesModal').classList.add('open');$('typedNotes').value=localStorage.getItem('elbialy_typed_notes')||'';initNotes()};let ctx,tool='pen',styles={pen:{color:'#172554',size:3},highlighter:{color:'#ffe66d',size:18},eraser:{color:'#fff',size:20}};window.setNoteTool=x=>tool=x;window.setNoteColor=(x,c)=>styles[x].color=c;window.setNoteSize=(x,n)=>styles[x].size=+n;window.initNotes=()=>{const c=$('notesCanvas');if(c.dataset.init)return;let r=c.getBoundingClientRect(),ratio=devicePixelRatio||1;c.width=r.width*ratio;c.height=r.height*ratio;ctx=c.getContext('2d');ctx.scale(ratio,ratio);let down=false;const pos=e=>{let b=c.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};c.onpointermove=e=>{if(!down)return;let p=pos(e),z=styles[tool];ctx.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';ctx.globalAlpha=tool==='highlighter'?.3:1;ctx.strokeStyle=z.color;ctx.lineWidth=z.size;ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke()};c.onpointerup=()=>{down=false;ctx.globalAlpha=1};c.dataset.init='1'};window.clearNotes=()=>{if(ctx)ctx.clearRect(0,0,$('notesCanvas').width,$('notesCanvas').height)};
+window.downloadBlob=(b,n)=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};window.exportFullBackup=()=>downloadBlob(new Blob([JSON.stringify({plannerData,template:localStorage.getItem('elbialy_template'),profile:localStorage.getItem('elbialy_profile')})],{type:'application/json'}),'Elbialy-Backup.json');window.importFullBackup=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.plannerData)throw 0;plannerData=d.plannerData;localStorage.setItem('elbialy_data_dates',JSON.stringify(plannerData));if(d.template)localStorage.setItem('elbialy_template',d.template);if(d.profile)localStorage.setItem('elbialy_profile',d.profile);renderDayContent();loadProfile();alert('تم استيراد النسخة الاحتياطية')}catch(_){alert('ملف غير صالح')}};r.readAsText(f)};window.logoutLocal=()=>{if(confirm('تسجيل الخروج من الملف الشخصي المحلي؟')){localStorage.removeItem('elbialy_profile');loadProfile();closeModal('settingsModal')}};
+window.exportJPG=()=>{const c=document.createElement('canvas'),cards=[...document.querySelectorAll('.subject-card')];c.width=1000;c.height=100+cards.length*120;const x=c.getContext('2d');x.fillStyle='#0f172a';x.fillRect(0,0,c.width,c.height);x.fillStyle='white';x.font='bold 28px Arial';x.fillText('Elbialy - Study Plan',30,45);cards.forEach((v,i)=>{x.font='bold 22px Arial';x.fillText(v.querySelector('.subject-title').textContent,30,90+i*120);x.font='18px Arial';x.fillText([...v.querySelectorAll('.task-text')].map(z=>z.textContent).join(' • ').slice(0,100),40,120+i*120)});c.toBlob(b=>downloadBlob(b,'Elbialy-Plan.jpg'),'image/jpeg')};
+setInterval(()=>{refreshTaskCountdown();const n=new Date(),k=toKey(n),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');getDay(k).forEach(s=>s.tasks.forEach(t=>{let id='alert_'+k+'_'+t.id;if(!t.done&&t.from===hm&&!sessionStorage.getItem(id)){if('Notification'in window&&Notification.permission==='granted')new Notification('موعد المهمة',{body:t.text});sessionStorage.setItem(id,'1')}}))},30000);
+})();
+</script>
+
 </body>
 </html>
